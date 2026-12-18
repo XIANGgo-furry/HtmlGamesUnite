@@ -129,7 +129,7 @@ code{font-size:12px;background:var(--surface-2);border:1px solid var(--line);
   padding:1px 5px;border-radius:6px}
 
 /* --- 吸顶搜索栏：iOS nav bar 质感 --- */
-#bar{position:sticky;top:0;z-index:5;margin:0 -16px;padding:10px 16px 9px;
+#bar{position:sticky;top:0;z-index:9;margin:0 -16px;padding:10px 16px 9px;
   background:rgba(245,246,251,.74);
   -webkit-backdrop-filter:blur(18px) saturate(180%);
   backdrop-filter:blur(18px) saturate(180%);
@@ -214,18 +214,37 @@ box-shadow:none;opacity:.74}
 color:var(--text-3);background:var(--surface-2);border:1px solid var(--line);
 padding:2px 8px;border-radius:7px}
 .card.soon-card .lock{flex:0 0 auto;font-size:12px;color:var(--text-3);font-weight:600}
-/* --- 未到底提示：底部渐隐层，滚到底自动散去（纯视觉 · 不拦点击 · 不写本地数据） --- */
-#veil{position:fixed;left:0;right:0;bottom:0;height:84px;z-index:8;pointer-events:none;
-  background:linear-gradient(to top,var(--bg) 0%,var(--bg) 10%,transparent 100%);
+/* --- 渐进式玻璃雾：越靠屏幕底边越模糊、越通透；滚到底自动散去 ---
+   backdrop-filter 负责糊内容，mask 的 alpha 渐变让模糊强度从边缘向中间递减；
+   background 在边缘几乎全透明，只留玻璃感，不拿实色盖内容。 */
+#veil{position:fixed;left:0;right:0;bottom:0;height:96px;z-index:8;pointer-events:none;
+  background:linear-gradient(to top,
+    rgba(255,255,255,0) 0%,rgba(255,255,255,.04) 42%,
+    rgba(255,255,255,.14) 76%,rgba(255,255,255,0) 100%);
+  -webkit-backdrop-filter:blur(16px) saturate(180%) brightness(1.02);
+  backdrop-filter:blur(16px) saturate(180%) brightness(1.02);
+  -webkit-mask-image:linear-gradient(to top,#000 0%,rgba(0,0,0,.68) 36%,transparent 100%);
+  mask-image:linear-gradient(to top,#000 0%,rgba(0,0,0,.68) 36%,transparent 100%);
   opacity:1;transition:opacity .32s var(--ease)}
-#veil.gone{opacity:0}/* --- 未到顶提示：顶部渐显 / 渐隐，与底部同款口径、同款过渡 --- */
-#veilTop{position:fixed;left:0;right:0;top:0;height:84px;z-index:8;pointer-events:none;
-  background:linear-gradient(to bottom,var(--bg) 0%,var(--bg) 10%,transparent 100%);
+#veil.gone{opacity:0}
+/* --- 未到顶提示：与底部完全对称（to bottom），越靠顶边越模糊、越通透 --- */
+#veilTop{position:fixed;left:0;right:0;top:0;height:96px;z-index:8;pointer-events:none;
+  background:linear-gradient(to bottom,
+    rgba(255,255,255,0) 0%,rgba(255,255,255,.04) 42%,
+    rgba(255,255,255,.14) 76%,rgba(255,255,255,0) 100%);
+  -webkit-backdrop-filter:blur(16px) saturate(180%) brightness(1.02);
+  backdrop-filter:blur(16px) saturate(180%) brightness(1.02);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.68) 36%,transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.68) 36%,transparent 100%);
   opacity:1;transition:opacity .32s var(--ease)}
 #veilTop.gone{opacity:0}
-@media (prefers-reduced-motion:reduce){#veilTop{transition:none}}
-
-@media (prefers-reduced-motion:reduce){#veil{transition:none}}
+@media (prefers-reduced-motion:reduce){#veil,#veilTop{transition:none}}
+@media (prefers-color-scheme:dark){
+  #veil{background:linear-gradient(to top,
+    rgba(38,42,62,0) 0%,rgba(38,42,62,.05) 42%,rgba(38,42,62,.18) 76%,rgba(38,42,62,0) 100%)}
+  #veilTop{background:linear-gradient(to bottom,
+    rgba(38,42,62,0) 0%,rgba(38,42,62,.05) 42%,rgba(38,42,62,.18) 76%,rgba(38,42,62,0) 100%)}
+}
 
 /* ===== 液态玻璃：仅栏层与浮层使用，内容层一律不铺（玻璃是用来分层的） ===== */
 :root{
