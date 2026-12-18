@@ -277,6 +277,33 @@ padding:2px 8px;border-radius:7px}
   backdrop-filter:blur(26px) saturate(200%) brightness(1.04);
   border:1px solid var(--lg-border);border-top:0;box-shadow:var(--lg-shadow)}
 
+
+/* ===== 按钮同色态：底色与文字同色（底色半透明 / 文字完全不透明），按下或选中才亮边框 =====
+   放在 CSS 末尾覆盖旧值；不新增元素、不动脚本、不写本地数据。 */
+:root{--btn-tint:rgba(79,70,229,.14);--btn-ring:rgba(124,115,255,.26)}
+@media (prefers-color-scheme:dark){
+  :root{--btn-tint:rgba(165,160,255,.16);--btn-ring:rgba(165,160,255,.32)}
+}
+button,button.sec,.chip,#sort,.notice-card button{
+  background:var(--btn-tint);
+  color:var(--primary);
+  border:1px solid transparent;
+  box-shadow:none;
+}
+/* hover 只微调字色，不亮边框 —— 边框专属于按下 / 选中 */
+button.sec:hover,.chip:hover,#sort:hover{
+  background:var(--btn-tint);color:var(--primary);border-color:transparent;box-shadow:none;
+}
+/* .on 是选中态：覆盖旧渐变，回到同色半透明底 + 实色字，并亮起同色边框 */
+.chip.on,.chip.on:hover{
+  background:var(--btn-tint);color:var(--primary);
+  border-color:var(--primary);box-shadow:0 0 0 3px var(--btn-ring);
+}
+/* 按下 / 键盘选中 → 同色边框亮起（带一圈柔光） */
+button:active,button.sec:active,.chip:active,#sort:active,
+button:focus-visible,.chip:focus-visible,#sort:focus-visible{
+  border-color:var(--primary);box-shadow:0 0 0 3px var(--btn-ring);
+}
 </style>
 <!-- Clarity tracking code for https://xianggo-furry.github.io/HtmlGamesUnite/ -->
 <script>
