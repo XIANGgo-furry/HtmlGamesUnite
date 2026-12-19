@@ -1,0 +1,263 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- 让浏览器别再缓存这份首页：以后每次进来都取最新一份 -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>联机大厅 · HtmlGamesUnite</title>
+<meta name="description" content="HtmlGamesUnite 联机大厅：生成 6 位房间号、复制邀请链接，中国围棋PLUS 与中国象棋双人联机。">
+<link rel="stylesheet" href="site.css">
+<!-- Clarity tracking code for https://xianggo-furry.github.io/HtmlGamesUnite/ -->
+<script>
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i+"?ref=bwt";
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zv03gcqov6");
+</script>
+</head><body>
+<div id="app">
+  <div id="bar" class="lg"><div class="bar-title">🔌 联机大厅</div></div>
+  <!-- ============ 联机大厅 ============ -->
+  <div class="panel">
+    <h2>🔌 联机大厅</h2>
+    <p class="note">本站是纯静态页，<b>不会自己启动服务</b>。这里连的是免费公共中继（它一直在线），你只是加入房间。<br><b>房间号只在这里生成一次</b>，经邀请链接带进游戏；游戏只读、不会自己再造一个。</p>
+
+    <div id="st" class="status"><span class="dot"></span><span id="stTxt">未连接 · 点下面按钮测一下</span></div>
+    <button id="btnConn" onclick="Lobby.start()">① 连接中继</button>
+
+    <p class="note" style="margin:14px 0 2px">房间号（这里点「换一个」生成，全站唯一）</p>
+    <input id="room" class="room" inputmode="numeric" maxlength="6" value="------" autocomplete="off">
+    <div class="row">
+      <button class="sec" onclick="Lobby.newRoom()">换一个</button>
+      <button class="sec" onclick="Lobby.copyRoom()">复制房间号</button>
+    </div>
+    <button class="sec" onclick="Lobby.copyInvite()">复制邀请链接（对方打开自动填好）</button>
+
+    <div id="log"></div>
+    <div class="row">
+      <input id="say" placeholder="给对方发句话，试试通不通" maxlength="60" style="margin:0">
+      <button style="flex:0 0 78px" onclick="Lobby.say()">发送</button>
+    </div>
+
+    <p class="note" style="margin:16px 0 2px">支持联机的游戏</p>
+    <div id="onl"></div>
+
+    <details>
+      <summary>怎么联机？（点开看 4 步）</summary>
+      <ol>
+        <li>两人都打开这个主页，或把「邀请链接」发给对方。</li>
+        <li>两边都点「连接中继」，等状态变<b>绿</b>；日志出现「对方已进房间 ✓」就说明链路通了。</li>
+        <li>点上面游戏进去，邀请链接会<b>自动把房间号带过去</b>；别在游戏里另造号，两边造不一样就连不上。</li>
+        <li>⚠️ 公共中继偶尔被校园网挡，连不上时游戏会退回单机，过会儿重试即可。本站是 HTTPS，游戏里不能填 <code>http://</code> 开头的地址，会被浏览器拦。</li>
+      </ol>
+    </details>
+  </div>
+</div>
+<div id="dock" class="lg" role="navigation" aria-label="底部导航">
+  <a class="dock-i" href="index.html" aria-label="首页"><span class="ic">🏠</span>首页</a>
+  <a class="dock-i" href="游戏库.html" aria-label="游戏"><span class="ic">🎮</span>游戏</a>
+  <a class="dock-i here" href="联机.html" aria-label="联机"><span class="ic">🔌</span>联机</a>
+  <button class="dock-i" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="回到顶部"><span class="ic">↑</span>回顶</button>
+</div>
+<div id="veilTop" aria-hidden="true"></div>
+<div id="veil" aria-hidden="true"></div>
+<script src="relay.js?v=6"></script>
+<script>
+/* 支持联机的游戏（单独列，不动 RAW 格式） */
+const ONLINE = [
+  {f:'中国围棋PLUS.html', n:'中国围棋PLUS', e:'⚫', tip:'已接 relay.js，邀请链接自动带房间号，零服务器'},
+  {f:'中国象棋.html',    n:'中国象棋',    e:'♟️', tip:'已接 relay.js，邀请链接自动带房间号，不用电脑'}
+];
+
+const $=id=>document.getElementById(id);
+const clr=el=>{while(el.firstChild)el.removeChild(el.firstChild)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let items=[],curCat='',sortMode='name';
+
+/* ===== 联机底层来自 relay.js（单例）；文件缺失时大厅只提示，不影响游戏列表 ===== */
+const HGU = window.HGURelay || null;
+const MQ  = HGU ? HGU.MQ : null;
+const RELAYS = HGU ? HGU.RELAYS : [];
+
+/* ================= 联机大厅状态机 ================= */
+const Lobby=(function(){
+  'use strict';
+  /* 中继列表已抽到 relay.js，改地址只需改那一个文件 */
+  let ws=null,state='idle',idx=0,cid='',topic='',pingT=null;
+
+  function host(u){try{return new URL(u).host;}catch(e){return u;}}
+  function cidNew(){
+    try{const a=new Uint32Array(1);crypto.getRandomValues(a);return 'yb'+a[0].toString(36);}
+    catch(e){return 'yb'+Math.random().toString(36).slice(2,10);}
+  }
+  function set(txt,cls){$('st').className='status '+(cls||'');$('stTxt').textContent=txt;}
+  function log(txt,cls){
+    const d=document.createElement('div');if(cls)d.className=cls;
+    d.textContent=txt;$('log').appendChild(d);$('log').scrollTop=$('log').scrollHeight;
+  }
+  function room(){return ($('room').value||'').replace(/\D/g,'').slice(0,6);}
+  function topicOf(r){return 'htmlgamesunite/room/'+r;}
+  function stopPing(){if(pingT){clearInterval(pingT);pingT=null;}}
+  function startPing(){stopPing();pingT=setInterval(()=>{try{ws.send(MQ.ping());}catch(e){}},30000);}
+
+  function handle(raw){
+    let m;try{m=JSON.parse(raw);}catch(e){return;}
+    if(!m||m.id===cid)return;
+    if(m.k==='hello')log('对方已进房间 ✓','ok');
+    else if(m.k==='say')log('对方：'+String(m.t||'').slice(0,60));
+  }
+  function failAll(){
+    state='idle';stopPing();
+    set('中继暂时连不上 · 单机游戏照常能玩','s-bad');
+    log('5 个公共中继都没连上。可能是网络限制，稍后再试；游戏列表不受影响。');
+  }
+  function tryNext(){
+    if(idx>=RELAYS.length){failAll();return;}
+    const url=RELAYS[idx++];
+    let sock,settled=false,t=null;
+    const giveUp=()=>{
+      if(settled)return;settled=true;clearTimeout(t);
+      try{sock.close();}catch(e){}
+      tryNext();
+    };
+    try{sock=new WebSocket(url,'mqtt');}catch(e){tryNext();return;}
+    sock.binaryType='arraybuffer';
+    t=setTimeout(giveUp,6000);
+    sock.onopen=()=>{
+      set('正在握手 · '+host(url),'s-wait');
+      try{sock.send(MQ.connect(cid));}catch(e){giveUp();}
+    };
+    sock.onmessage=ev=>{
+      let pkts;try{pkts=MQ.parse(ev.data);}catch(e){return;}
+      for(const p of pkts){
+        if(p.type==='connack'){
+          if(p.code!==0){giveUp();return;}
+          settled=true;clearTimeout(t);ws=sock;state='online';
+          set('已连接 · '+host(url),'s-ok');
+          try{
+            sock.send(MQ.subscribe(topic,1));
+            sock.send(MQ.publish(topic,JSON.stringify({id:cid,k:'hello'})));
+          }catch(e){}
+          startPing();
+          log('连上了 '+host(url)+'，房间 '+room()+' 已就绪','ok');
+          return;
+        }
+        if(p.type==='publish')handle(p.data);
+      }
+    };
+    sock.onerror=giveUp;
+    sock.onclose=()=>{
+      if(!settled){giveUp();return;}
+      if(state==='online'){state='idle';stopPing();set('连接已断开 · 点「连接中继」重连','s-bad');}
+    };
+  }
+  function start(){
+    if(!MQ){log('联机模块 relay.js 没加载上；单机游戏照常能玩，把 relay.js 传到仓库根目录即可。','ok');return;}
+    const r=room();
+    if(r.length!==6){log('先弄一个 6 位房间号（点「换一个」就行）');return;}
+    if(state==='connecting')return;
+    if(ws){try{ws.close();}catch(e){}ws=null;}
+    stopPing();
+    cid=cidNew();topic=topicOf(r);idx=0;state='connecting';
+    clr($('log'));set('连接中…逐个试公共中继','s-wait');
+    tryNext();
+  }
+  /* 全站唯一允许「生成」房间号的地方；游戏侧一律只读 ?room= */
+  function newRoom(){
+    $('room').value = (HGU && HGU.newRoomForLobby)
+      ? HGU.newRoomForLobby()
+      : String(Math.floor(Math.random()*1000000)).padStart(6,'0');
+    if(state==='online')start();
+    else log('新房间 '+$('room').value+'，全站只用这一个号，发给对方即可');
+  }
+  async function copy(txt,okMsg){
+    try{await navigator.clipboard.writeText(txt);}
+    catch(e){
+      const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);
+      t.select();try{document.execCommand('copy');}catch(_){}t.remove();
+    }
+    log(okMsg,'ok');
+  }
+  function invite(){
+    return location.origin+location.pathname+'?room='+room();
+  }
+  function drawOnline(){
+    const box=$('onl');clr(box);
+    ONLINE.forEach(g=>{
+      const a=document.createElement('a');a.className='onl';
+      a.href=g.f+'?room='+room();a.rel='noopener';
+      const ic=document.createElement('div');ic.className='ic';ic.textContent=g.e;
+      const tx=document.createElement('div');tx.className='tx';
+      const b=document.createElement('b');b.textContent=g.n;
+      const s=document.createElement('small');s.textContent=g.tip;
+      tx.append(b,s);
+      const go=document.createElement('div');go.className='go';go.textContent='进入 ›';
+      a.append(ic,tx,go);box.appendChild(a);
+    });
+  }
+  function say(){
+    const v=$('say').value.trim();if(!v)return;
+    if(state!=='online'){log('还没连上中继，先点「连接中继」');return;}
+    try{ws.send(MQ.publish(topic,JSON.stringify({id:cid,k:'say',t:v})));log('我：'+v,'me');$('say').value='';}
+    catch(e){log('发送失败，重连一下');}
+  }
+  function init(){
+    const sp=new URLSearchParams(location.search),r=(sp.get('room')||'').replace(/\D/g,'').slice(0,6);
+    $('room').value=r.length===6?r:((HGU&&HGU.newRoomForLobby)?HGU.newRoomForLobby():String(Math.floor(Math.random()*1000000)).padStart(6,'0'));
+    $('room').addEventListener('input',()=>{
+      const v=$('room').value.replace(/\D/g,'').slice(0,6);$('room').value=v;drawOnline();
+    });
+    $('say').addEventListener('keydown',e=>{if(e.key==='Enter')say();});
+    drawOnline();
+    log('房间号已就绪。点「连接中继」开始，或先看下面「怎么联机」。');
+    if(r.length===6){log('已从邀请链接填好房间号 '+r+'，正在连接…');setTimeout(()=>{try{start();}catch(e){}},300);}
+  }
+  return {start,newRoom,copyRoom:()=>copy(room(),'房间号已复制：'+room()),
+          copyInvite:()=>copy(invite(),'邀请链接已复制，发给对方即可'),say,init};
+})();
+
+
+try{Lobby.init();}catch(e){}
+
+/* 底部渐隐层：只有真正滚到底才收起；顶部 / 中间 / 任何未到底位置一律显示，
+   从底往回拉立即恢复。用 scrollY+innerHeight 精确判定，不用哨兵 —— body 的
+   padding-bottom 会让哨兵提前进视口，雾会在「还差一截」时提前散掉。 */
+(function(){
+  var veil=document.getElementById('veil');
+  if(!veil)return;
+  var ticking=false,atBottom=false;
+  function check(){
+    ticking=false;
+    var v=window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-2;
+    if(v===atBottom)return;
+    atBottom=v;veil.classList.toggle('gone',v);
+  }
+  function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(check)}}
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll);
+  window.addEventListener('load',check);
+  check();
+})();
+
+/* 顶部渐隐层：与底部同款显隐口径 —— 未到顶（含中间、差一截到底）一律显示，
+   真正回到顶才淡散，往下拉立即恢复。同款 rAF 节流、同款 reduced-motion、不写本地数据。
+   内容不满一屏时 scrollY 恒为 0，自然不显示。 */
+(function(){
+  var veilTop=document.getElementById('veilTop');
+  if(!veilTop)return;
+  var ticking=false,atTop=false;
+  function check(){
+    ticking=false;
+    var v=window.scrollY<=2;
+    if(v===atTop)return;
+    atTop=v;veilTop.classList.toggle('gone',v);
+  }
+  function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(check)}}
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll);
+  window.addEventListener('load',check);
+  check();
+})();
+</script>
+</body></html>
