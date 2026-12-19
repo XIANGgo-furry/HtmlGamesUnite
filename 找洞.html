@@ -58,6 +58,70 @@ font-size:17px;font-weight:700;font-family:inherit;cursor:pointer}
 .result{font-size:15px;color:#4a535e;margin:0 0 8px}
 .result b{color:#d9483b;font-size:20px}
 .pnote{font-size:12px;color:#8a94a0;margin:0 0 22px}
+
+/* ===== 设计语言升级：Google Material Design 3 + 液态玻璃（优化版薄玻璃） =====
+   玻璃只给栏层(#hud / #back)与浮层(.wrap / .card)，canvas 内容层一律不铺——玻璃的用处是分层。
+   画布为固定纸感美术（canvas 内硬编码米色），故不跟随系统深色模式。 */
+:root{
+  --md-primary:#2b6cb0;
+  --btn-tint:rgba(43,108,176,.14);
+  --btn-active-text:rgba(255,255,255,.62);
+  --lg-tint:rgba(255,255,255,.58);
+  --lg-sheen:linear-gradient(160deg,rgba(255,255,255,.42) 0%,rgba(255,255,255,.06) 34%,rgba(255,255,255,0) 62%);
+  --lg-edge:rgba(255,255,255,.72);
+  --lg-inner:rgba(255,255,255,.90);
+  --lg-glass:blur(18px) saturate(165%) brightness(1.015);
+  --lg-elev:0 1px 2px rgba(37,42,48,.06),0 10px 30px rgba(37,42,48,.16);
+  --m3-decel:cubic-bezier(.05,.7,.1,1);
+  --m3-ease:cubic-bezier(.2,0,0,1);
+}
+/* 栏层：薄玻璃，克制模糊 + 斜向渐变高光 + 折射描边 + 顶部内高光 */
+#hud,#back{
+  background:var(--lg-sheen),var(--lg-tint);
+  -webkit-backdrop-filter:var(--lg-glass);backdrop-filter:var(--lg-glass);
+  border:1px solid var(--lg-edge);
+  box-shadow:inset 0 1px 0 var(--lg-inner),var(--lg-elev);
+}
+#back{color:var(--md-primary);font-weight:650}
+/* 浮层：scrim 轻模糊，卡片薄玻璃；不拿实色盖住画布 */
+.wrap{background:rgba(247,244,234,.62);
+  -webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%)}
+.card{
+  background:var(--lg-sheen),var(--lg-tint);
+  -webkit-backdrop-filter:var(--lg-glass);backdrop-filter:var(--lg-glass);
+  border:1px solid var(--lg-edge);
+  box-shadow:inset 0 1px 0 var(--lg-inner),var(--lg-elev);
+  overscroll-behavior:contain;
+  animation:cardIn .34s var(--m3-decel) both;
+}
+/* 显示：从最模糊最透明 / 缩小 → 放大后不模糊、不透明 */
+@keyframes cardIn{
+  from{opacity:0;filter:blur(20px);transform:scale(.86)}
+  to{opacity:1;filter:blur(0);transform:scale(1)}
+}
+@media (prefers-reduced-motion:reduce){.card{animation:none;filter:none}}
+
+/* 按钮（M3 state layer）：默认底色半透明 + 同色实字 + 一层毛玻璃；
+   悬停/选中未按下 = 高亮粗边框；按下 = 底色转不透明、文字转半透明。 */
+button.big{
+  background:var(--btn-tint);color:var(--md-primary);
+  border:2px solid transparent;
+  -webkit-backdrop-filter:blur(12px) saturate(160%);
+  backdrop-filter:blur(12px) saturate(160%);
+  box-shadow:none;
+  transition:background .18s var(--m3-ease),color .18s var(--m3-ease),
+             box-shadow .18s var(--m3-ease),border-color .18s var(--m3-ease);
+}
+button.big:hover,button.big:focus-visible{
+  background:var(--btn-tint);color:var(--md-primary);
+  box-shadow:inset 0 0 0 3px var(--md-primary),0 0 0 3px rgba(43,108,176,.18);
+}
+button.big:active{
+  background:var(--md-primary);color:var(--btn-active-text);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:inset 0 0 0 3px var(--md-primary);
+}
+@media (prefers-reduced-motion:reduce){button.big{transition:none}}
 </style></head><body>
 <a id="back" href="index.html">← 返回</a>
 <noscript>请用浏览器打开，并启用 JavaScript。</noscript>
