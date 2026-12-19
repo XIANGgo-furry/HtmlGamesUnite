@@ -188,8 +188,15 @@ backdrop-filter:blur(10px) saturate(140%)}
 padding:24px 22px 20px;border-radius:var(--r);text-align:center;
 background:var(--surface-solid);border:1px solid var(--line);
 box-shadow:0 24px 70px rgba(12,16,40,.34);
-animation:noticeIn .28s var(--ease) both}
-@keyframes noticeIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+  animation:noticeIn .42s var(--m3-decel) both}
+@keyframes noticeIn{
+  from{opacity:0;filter:blur(20px);transform:scale(.86)}
+  to{opacity:1;filter:blur(0);transform:scale(1)}
+}
+@keyframes noticeOut{
+  from{opacity:1;filter:blur(0);transform:scale(1)}
+  to{opacity:0;filter:blur(20px);transform:scale(.86)}
+}
 .notice-card .ic{font-size:30px;line-height:1;margin-bottom:10px}
 .notice-card h2{font-size:19px;font-weight:750;letter-spacing:-.3px;margin:0 0 10px;color:var(--text)}
 .notice-card p{font-size:13.5px;line-height:1.75;color:var(--text-2);margin:0 0 14px;text-align:left}
@@ -203,7 +210,7 @@ background:linear-gradient(135deg,var(--primary),var(--primary-2));
 color:var(--on-primary);box-shadow:0 6px 18px rgba(79,70,229,.26)}
 .notice-card button:active{transform:scale(.98)}
 .notice-card .fine{display:block;margin-top:12px;font-size:11px;color:var(--text-3)}
-@media (prefers-reduced-motion:reduce){.notice-card{animation:none}}
+@media (prefers-reduced-motion:reduce){.notice-card{animation:none;filter:none}}
 
 /* ===== 未上架：并入正式列表的灰色卡片（不是链接，不会 404）===== */
 .card.soon-card{background:var(--surface-2);border:1.5px dashed var(--line);
@@ -246,63 +253,71 @@ padding:2px 8px;border-radius:7px}
     rgba(38,42,62,0) 0%,rgba(38,42,62,.05) 42%,rgba(38,42,62,.18) 76%,rgba(38,42,62,0) 100%)}
 }
 
-/* ===== 液态玻璃：仅栏层与浮层使用，内容层一律不铺（玻璃是用来分层的） ===== */
+/* ===== Material 3 分层：栏与浮层用 tonal elevation，不再静态糊一层玻璃 =====
+   M3 靠表面色调 + 阴影层级区分层，不靠 backdrop-blur；模糊只留给动效过程与按钮材质。
+   .lg 类名保留（不动 DOM），语义改为「高层级表面」。 */
 :root{
-  --lg-bg:rgba(255,255,255,.46);
-  --lg-border:rgba(255,255,255,.62);
-  --lg-hi:rgba(255,255,255,.85);
-  --lg-shadow:inset 0 1px 0 var(--lg-hi),inset 0 -1px 0 rgba(255,255,255,.22),
-              0 10px 30px rgba(20,24,60,.14);
+  --m3-elev-2:0 1px 2px rgba(20,24,60,.10),0 4px 12px rgba(20,24,60,.10);
+  --m3-elev-3:0 4px 8px rgba(20,24,60,.10),0 18px 44px rgba(20,24,60,.22);
+  --m3-decel:cubic-bezier(.05,.7,.1,1);
+  --m3-accel:cubic-bezier(.3,0,.8,.15);
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --lg-bg:rgba(38,42,62,.54);
-    --lg-border:rgba(255,255,255,.20);
-    --lg-hi:rgba(255,255,255,.22);
-    --lg-shadow:inset 0 1px 0 var(--lg-hi),inset 0 -1px 0 rgba(255,255,255,.06),
-                0 12px 36px rgba(0,0,0,.42);
+    --m3-elev-2:0 1px 2px rgba(0,0,0,.34),0 4px 14px rgba(0,0,0,.34);
+    --m3-elev-3:0 4px 8px rgba(0,0,0,.36),0 18px 48px rgba(0,0,0,.52);
   }
 }
-.lg{
-  background:var(--lg-bg);
-  -webkit-backdrop-filter:blur(26px) saturate(200%) brightness(1.04);
-  backdrop-filter:blur(26px) saturate(200%) brightness(1.04);
-  border:1px solid var(--lg-border);
-  box-shadow:var(--lg-shadow);
-}
-.notice-card.lg{box-shadow:inset 0 1px 0 var(--lg-hi),0 24px 70px rgba(12,16,40,.34)}
+.lg{background:var(--surface-solid);border:1px solid var(--line);box-shadow:var(--m3-elev-2)}
+.notice-card.lg{box-shadow:var(--m3-elev-3)}
 /* #bar 是 ID 选择器，必须用 #bar.lg 才压得过旧规则与 dark 覆盖 */
-#bar.lg{background:var(--lg-bg);
-  -webkit-backdrop-filter:blur(26px) saturate(200%) brightness(1.04);
-  backdrop-filter:blur(26px) saturate(200%) brightness(1.04);
-  border:1px solid var(--lg-border);border-top:0;box-shadow:var(--lg-shadow)}
+#bar.lg{background:var(--surface-solid);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  border:1px solid var(--line);border-top:0;box-shadow:var(--m3-elev-2)}
 
 
-/* ===== 按钮同色态：底色与文字同色（底色半透明 / 文字完全不透明），按下或选中才亮边框 =====
-   放在 CSS 末尾覆盖旧值；不新增元素、不动脚本、不写本地数据。 */
-:root{--btn-tint:rgba(79,70,229,.14);--btn-ring:rgba(124,115,255,.26)}
+/* ===== 按钮（Material 3 state layer 语义）=====
+   底色与文字同色：底色半透明、文字完全不透明；再铺一层毛玻璃材质。
+   hover = 高亮粗边框；pressed = 底色转不透明、文字转半透明（透明度对调）。 */
+:root{
+  --btn-tint:rgba(79,70,229,.14);
+  --btn-active-text:rgba(255,255,255,.62);
+  --m3-ease:cubic-bezier(.2,0,0,1);
+}
 @media (prefers-color-scheme:dark){
-  :root{--btn-tint:rgba(165,160,255,.16);--btn-ring:rgba(165,160,255,.32)}
+  :root{--btn-tint:rgba(165,160,255,.16);--btn-active-text:rgba(20,18,43,.58)}
 }
 button,button.sec,.chip,#sort,.notice-card button{
   background:var(--btn-tint);
   color:var(--primary);
   border:1px solid transparent;
   box-shadow:none;
+  -webkit-backdrop-filter:blur(12px) saturate(160%);
+  backdrop-filter:blur(12px) saturate(160%);
+  transition:background .18s var(--m3-ease),color .18s var(--m3-ease),
+             box-shadow .18s var(--m3-ease),border-color .18s var(--m3-ease);
 }
-/* hover 只微调字色，不亮边框 —— 边框专属于按下 / 选中 */
-button.sec:hover,.chip:hover,#sort:hover{
-  background:var(--btn-tint);color:var(--primary);border-color:transparent;box-shadow:none;
+/* hover / 键盘聚焦（选中未按下）→ 高亮粗边框；用 inset 描边避免边框宽度引发布局抖动 */
+button:hover,button.sec:hover,.chip:hover,#sort:hover,.notice-card button:hover,
+button:focus-visible,button.sec:focus-visible,.chip:focus-visible,#sort:focus-visible{
+  background:var(--btn-tint);color:var(--primary);
+  box-shadow:inset 0 0 0 3px var(--primary),0 0 0 3px rgba(124,115,255,.18);
 }
-/* .on 是选中态：覆盖旧渐变，回到同色半透明底 + 实色字，并亮起同色边框 */
+/* 筛选项选中态与 hover 同款粗边框 */
 .chip.on,.chip.on:hover{
   background:var(--btn-tint);color:var(--primary);
-  border-color:var(--primary);box-shadow:0 0 0 3px var(--btn-ring);
+  box-shadow:inset 0 0 0 3px var(--primary),0 0 0 3px rgba(124,115,255,.18);
 }
-/* 按下 / 键盘选中 → 同色边框亮起（带一圈柔光） */
-button:active,button.sec:active,.chip:active,#sort:active,
-button:focus-visible,.chip:focus-visible,#sort:focus-visible{
-  border-color:var(--primary);box-shadow:0 0 0 3px var(--btn-ring);
+/* pressed：底色由半透明 → 不透明，文字由不透明 → 半透明 */
+button:active,button.sec:active,.chip:active,#sort:active,.notice-card button:active,
+.chip.on:active{
+  background:var(--primary);
+  color:var(--btn-active-text);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:inset 0 0 0 3px var(--primary);
+}
+@media (prefers-reduced-motion:reduce){
+  button,button.sec,.chip,#sort,.notice-card button{transition:none}
 }
 </style>
 <!-- Clarity tracking code for https://xianggo-furry.github.io/HtmlGamesUnite/ -->
@@ -363,13 +378,13 @@ button:focus-visible,.chip:focus-visible,#sort:focus-visible{
 </div>
 <div id="veilTop" aria-hidden="true"></div>
 <div id="veil" aria-hidden="true"></div>
-<div id="notice" role="dialog" aria-labelledby="noticeTitle" onclick="if(event.target===this)this.hidden=true">
+<div id="notice" role="dialog" aria-labelledby="noticeTitle" onclick="if(event.target===this)closeNotice()">
   <div class="notice-card lg">
     <div class="ic">📡</div>
     <h2 id="noticeTitle">正在筹备上架 Bing</h2>
     <p>站点最近在走必应收录流程，这段时间<b>只更新站上现有的 7 个游戏</b>，暂时不会上架新游戏。</p>
     <div class="soon-line">🍉 水果忍者 · 🤖 RoboMaster · 🎯 俯视角 CQB · 小队指挥 · 🕹️ 像素游乐场<br>这几个先按兵不动，等收录稳了再放。</div>
-    <button type="button" onclick="document.getElementById('notice').hidden=true">知道了，去玩 →</button>
+    <button type="button" onclick="closeNotice()">知道了，去玩 →</button>
     <span class="fine">纯公告 · 不写任何本地数据，不影响游戏进度</span>
   </div>
 </div>
@@ -662,5 +677,17 @@ try{Lobby.init();}catch(e){}
   window.addEventListener('resize',onScroll);
   window.addEventListener('load',check);
   check();
-})();</script>
+})();/* 公告关闭：反向播缩小动画（最清晰不透明 → 最模糊最透明），播完再隐藏。 */
+function closeNotice(){
+  var n=document.getElementById('notice');
+  if(!n||n.hidden||n.dataset.closing)return;
+  var card=n.querySelector('.notice-card');
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){n.hidden=true;return}
+  n.dataset.closing='1';
+  var done=function(){n.hidden=true;delete n.dataset.closing;card.style.animation=''};
+  card.style.animation='noticeOut .3s var(--m3-accel) both';
+  card.addEventListener('animationend',done,{once:true});
+  setTimeout(done,520);
+}
+</script>
 </body></html>
