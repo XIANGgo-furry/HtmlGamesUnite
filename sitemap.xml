@@ -40,4 +40,14 @@
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
+  <url>
+    <loc>https://xianggo-furry.github.io/HtmlGamesUnite/%E6%B8%B8%E6%88%8F%E5%BA%93.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xianggo-furry.github.io/HtmlGamesUnite/%E8%81%94%E6%9C%BA.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>
