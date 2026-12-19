@@ -409,7 +409,7 @@ h1{font-size:30px;margin:4px 0 8px}
    胶囊底栏不覆盖整个底部，所以雾不能只挂在 dock 上沿——改为 bottom:0 全宽铺到视口边，
    dock 两侧露出的内容照样被糊住并渐隐。单层 backdrop-filter 只有一个固定糊度，
    故用「元素自身 + ::before + ::after」三层各带不同 blur 与 mask 叠加出连续梯度：
-     贴边 42px（几乎零 tint，最糊最透明）→ 中段 24px → 远端 10px → 无模糊。
+     贴边 72px（几乎零 tint，最糊最透明）→ 中段 44px → 远端 22px → 无模糊。
    所有层 pointer-events:none；dock(z12) 浮在雾(z8) 之上，点击不受影响。 */
 #veil,#veilTop{position:fixed;left:0;right:0;height:172px;z-index:8;pointer-events:none;
   opacity:1;transition:opacity .32s var(--ease)}
@@ -420,8 +420,8 @@ h1{font-size:30px;margin:4px 0 8px}
 }
 /* --- 贴边最强层（元素自身）--- */
 #veil,#veilTop{
-  -webkit-backdrop-filter:blur(42px) saturate(185%) brightness(1.02);
-  backdrop-filter:blur(42px) saturate(185%) brightness(1.02);
+  -webkit-backdrop-filter:blur(72px) saturate(195%) brightness(1.02);
+  backdrop-filter:blur(72px) saturate(195%) brightness(1.02);
 }
 #veil{
   background:linear-gradient(to top,rgba(240,246,255,0) 0%,rgba(240,246,255,.015) 58%,rgba(240,246,255,0) 100%);
@@ -435,8 +435,8 @@ h1{font-size:30px;margin:4px 0 8px}
 }
 /* --- 中层 24px --- */
 #veil::before,#veilTop::before{
-  -webkit-backdrop-filter:blur(24px) saturate(175%) brightness(1.015);
-  backdrop-filter:blur(24px) saturate(175%) brightness(1.015);
+  -webkit-backdrop-filter:blur(44px) saturate(185%) brightness(1.015);
+  backdrop-filter:blur(44px) saturate(185%) brightness(1.015);
 }
 #veil::before{
   -webkit-mask-image:linear-gradient(to top,transparent 0%,#000 16%,rgba(0,0,0,.58) 42%,transparent 82%);
@@ -448,8 +448,8 @@ h1{font-size:30px;margin:4px 0 8px}
 }
 /* --- 远端轻层 10px：把模糊一路衰减到零 --- */
 #veil::after,#veilTop::after{
-  -webkit-backdrop-filter:blur(10px) saturate(160%) brightness(1.01);
-  backdrop-filter:blur(10px) saturate(160%) brightness(1.01);
+  -webkit-backdrop-filter:blur(22px) saturate(170%) brightness(1.01);
+  backdrop-filter:blur(22px) saturate(170%) brightness(1.01);
 }
 #veil::after{
   -webkit-mask-image:linear-gradient(to top,transparent 34%,rgba(0,0,0,.55) 64%,transparent 100%);
@@ -496,6 +496,24 @@ body{padding:0;max-width:none;background-attachment:fixed}
 #dock .dock-i.here{
   background:var(--btn-tint);color:var(--primary);
   box-shadow:inset 0 0 0 3px var(--primary),0 0 0 3px rgba(31,111,235,.18);
+}
+
+/* ===== 底栏胶囊滑块：选中项背后只有「一块纯底色」跟到哪儿 =====
+   无渐变、无描边、无阴影、无玻璃、无缩放；选中/点击不再给按钮本身任何视觉反馈，
+   唯一的反馈就是这块胶囊底色的左右移动。 */
+#dockPill{position:absolute;left:0;top:7px;height:calc(100% - 14px);width:0;
+  border:0;border-radius:99px;background:var(--btn-tint);
+  transform:translateX(7px);
+  transition:transform .38s var(--m3-decel),width .38s var(--m3-decel);
+  pointer-events:none;z-index:0}
+@media (prefers-reduced-motion:reduce){#dockPill{transition:none}}
+#dock .dock-i{position:relative;z-index:1}
+/* 覆盖掉全局按钮三态与上一版 here 粗边框：底栏只靠底色胶囊表达选中 */
+#dock .dock-i,#dock .dock-i.here,#dock .dock-i:hover,#dock .dock-i:focus-visible,
+#dock .dock-i.here:hover,#dock .dock-i:active,#dock .dock-i.here:active{
+  background:transparent;border-color:transparent;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;transform:none;
+  color:var(--text-2);
 }
 </style>
 <!-- Clarity tracking code for https://xianggo-furry.github.io/HtmlGamesUnite/ -->
@@ -578,6 +596,7 @@ body{padding:0;max-width:none;background-attachment:fixed}
 </div></section>
 </div>
 <div id="dock" class="lg" role="navigation" aria-label="底部导航">
+  <span id="dockPill" aria-hidden="true"></span>
   <button class="dock-i here" type="button" data-i="0" aria-current="page"><span class="ic">🎮</span>游戏库</button>
   <button class="dock-i" type="button" data-i="1"><span class="ic">🔌</span>联机</button>
   <button class="dock-i" type="button" data-i="2"><span class="ic">ℹ️</span>关于</button>
@@ -875,15 +894,23 @@ try{Lobby.init();}catch(e){}
 (function(){
   var deck=document.getElementById('deck');
   var tabs=[].slice.call(document.querySelectorAll('#dock .dock-i'));
+  var pill=document.getElementById('dockPill');
+  function movePill(i){
+    if(!pill||!tabs[i])return;
+    pill.style.width=tabs[i].offsetWidth+'px';
+    pill.style.transform='translateX('+tabs[i].offsetLeft+'px)';
+  }
   function go(i){
     deck.style.setProperty('--i',String(i));
     tabs.forEach(function(t,k){
       t.classList.toggle('here',k===i);
       if(k===i)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');
     });
+    movePill(i);
     if(window.__hguVeilCheck)window.__hguVeilCheck();
   }
   tabs.forEach(function(t){t.addEventListener('click',function(){go(parseInt(t.dataset.i,10)||0)})});
+  window.addEventListener('resize',function(){movePill(parseInt(deck.style.getPropertyValue('--i'),10)||0)});
   go(0);
 })();
 
