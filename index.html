@@ -350,6 +350,53 @@ button:active,button.sec:active,.chip:active,#sort:active,.notice-card button:ac
   box-shadow:inset 0 1px 0 var(--lg-inner),var(--lg-elev);
 }
 #bar.lg{border-top:0}
+
+/* ===== 版面重排：游戏库为主轴，联机大厅收为下方补充板块 =====
+   节奏统一到 M3 的 20px 网格：标题区 → 吸顶搜索栏 → 筛选行 → 列表 → 联机面板。 */
+body{padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))}
+h1{font-size:30px;margin:4px 0 8px}
+.tag{margin-bottom:10px}
+.about{margin-bottom:22px}
+#bar.lg{padding:12px 16px 11px;border-radius:0 0 16px 16px}
+#chips{padding:12px 0 4px}
+.meta{margin:8px 0 12px}
+#list{gap:12px}
+.panel{padding:20px;border-radius:var(--r);margin:22px 0 0}
+
+/* ===== 底部胶囊底栏：第三个「栏层」，与 #bar / .notice-card 同款薄玻璃 =====
+   玻璃只挂在 dock 容器上；栏内 item 是 M3 tonal state layer，不叠毛玻璃（避免糊成一层）。 */
+#dock.lg{
+  position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  width:min(420px,calc(100% - 32px));z-index:12;
+  display:flex;gap:4px;padding:7px;border-radius:99px;
+  background:var(--lg-sheen),var(--lg-tint);
+  -webkit-backdrop-filter:var(--lg-glass);backdrop-filter:var(--lg-glass);
+  border:1px solid var(--lg-edge);
+  box-shadow:inset 0 1px 0 var(--lg-inner),var(--lg-elev);
+}
+#dock .dock-i{
+  width:auto;flex:1;min-width:0;margin:0;padding:7px 4px 8px;
+  background:transparent;color:var(--text-2);
+  border:2px solid transparent;border-radius:var(--r-sm);
+  -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;
+  font-size:11px;font-weight:600;line-height:1.25;letter-spacing:0;
+}
+#dock .dock-i .ic{display:block;font-size:19px;line-height:1.25;margin-bottom:2px}
+/* 悬停 / 键盘选中（未按下）：同色半透明底 + 实色字 + 高亮粗边框 */
+#dock .dock-i:hover,#dock .dock-i:focus-visible{
+  background:var(--btn-tint);color:var(--primary);
+  box-shadow:inset 0 0 0 3px var(--primary),0 0 0 3px rgba(124,115,255,.18);
+}
+/* 按下：底色转不透明、文字转半透明 */
+#dock .dock-i:active{
+  background:var(--primary);color:var(--btn-active-text);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:inset 0 0 0 3px var(--primary);
+}
+@media (prefers-reduced-motion:reduce){#dock .dock-i{transition:none}}
+/* 底雾上移到 dock 上沿，才不会被胶囊盖住、仍能提示「下面还有卡」 */
+#veil{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 </style>
 <!-- Clarity tracking code for https://xianggo-furry.github.io/HtmlGamesUnite/ -->
 <script>
@@ -364,6 +411,11 @@ button:active,button.sec:active,.chip:active,#sort:active,.notice-card button:ac
   <span class="tag">🧪 测试中 · 可能有 bug</span>
   <h1>测试页面</h1>
   <p class="about">正在调试的 HTML 都放这儿，点开直接玩。带 <b>🧪 测试中</b> 角标的是还在调的版本，遇到 bug 属正常。新增页面：编辑本文件顶部 RAW 里加一行即可。</p>
+
+  <div id="bar" class="lg"><input id="q" placeholder="搜索名称 / 分类" autocomplete="off"></div>
+  <div id="chips"></div>
+  <div class="meta"><span id="count"></span><button id="sort" onclick="toggleSort()">按名称</button></div>
+  <div id="list"></div>
 
   <!-- ============ 联机大厅 ============ -->
   <div class="panel">
@@ -401,11 +453,12 @@ button:active,button.sec:active,.chip:active,#sort:active,.notice-card button:ac
     </details>
   </div>
 
-  <div id="bar" class="lg"><input id="q" placeholder="搜索名称 / 分类" autocomplete="off"></div>
-  <div id="chips"></div>
-  <div class="meta"><span id="count"></span><button id="sort" onclick="toggleSort()">按名称</button></div>
-  <div id="list"></div>
-
+</div>
+<div id="dock" class="lg" role="navigation" aria-label="底部导航">
+  <button class="dock-i" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="回到顶部"><span class="ic">🏠</span>回顶</button>
+  <button class="dock-i" type="button" onclick="document.querySelector('#list').scrollIntoView({behavior:'smooth',block:'start'})" aria-label="游戏列表"><span class="ic">🎮</span>游戏</button>
+  <button class="dock-i" type="button" onclick="document.querySelector('.panel').scrollIntoView({behavior:'smooth',block:'start'})" aria-label="联机大厅"><span class="ic">🔌</span>联机</button>
+  <button class="dock-i" type="button" onclick="toggleSort()" aria-label="切换排序"><span class="ic">⇅</span>排序</button>
 </div>
 <div id="veilTop" aria-hidden="true"></div>
 <div id="veil" aria-hidden="true"></div>
