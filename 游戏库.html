@@ -1,0 +1,165 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- 让浏览器别再缓存这份首页：以后每次进来都取最新一份 -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>游戏库 · HtmlGamesUnite</title>
+<meta name="description" content="HtmlGamesUnite 游戏库：7 个即点即玩的网页小游戏，支持按分类筛选、名称搜索与排序。">
+<link rel="stylesheet" href="site.css">
+<!-- Clarity tracking code for https://xianggo-furry.github.io/HtmlGamesUnite/ -->
+<script>
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i+"?ref=bwt";
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zv03gcqov6");
+</script>
+</head><body>
+<div id="app">
+  <div id="bar" class="lg"><input id="q" placeholder="搜索名称 / 分类" autocomplete="off"></div>
+  <div id="chips"></div>
+  <div class="meta"><span id="count"></span><button id="sort" onclick="toggleSort()">按名称</button></div>
+  <div id="list"></div>
+
+</div>
+<div id="dock" class="lg" role="navigation" aria-label="底部导航">
+  <a class="dock-i" href="index.html" aria-label="首页"><span class="ic">🏠</span>首页</a>
+  <a class="dock-i here" href="游戏库.html" aria-label="游戏"><span class="ic">🎮</span>游戏</a>
+  <a class="dock-i" href="联机.html" aria-label="联机"><span class="ic">🔌</span>联机</a>
+  <button class="dock-i" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="回到顶部"><span class="ic">↑</span>回顶</button>
+</div>
+<div id="veilTop" aria-hidden="true"></div>
+<div id="veil" aria-hidden="true"></div>
+<script>
+/* ↓↓↓ 加测试页面就在这里加一行：名称 | 分类 | 图标 | 文件名（后三项可留空）↓↓↓ */
+const RAW = `
+午夜兽兽馆 | 恐怖 | 🌙 | 午夜保安室.html
+舞立方：秀 | 音游 | 🎵 | 舞立方秀_触屏版.html | 测试中
+中国围棋PLUS | 棋类 | ⚫ | 中国围棋PLUS.html
+中国象棋 | 棋类 | ♟️ | 中国象棋.html
+反应挑战 | 反应 | ⚡ | 反应力.html
+决心弹幕 | 反应 | 💗 | 节奏与弹幕.html | 测试中
+找洞 | 反应 | 🕳️ | 找洞.html | 测试中
+`;
+/* ↑↑↑ 加完保存并提交，GitHub Pages 会自动更新，别的都不用动 ↑↑↑
+   第 5 列可选：填上就显示「🧪 xxx」角标；留空就跟旧行一样，不加角标 */
+
+/* 筹备中：只进列表、灰色不可点；转正时从这里删一行、RAW 加一行即可 */
+const SOON = [
+  {name:'水果忍者', cat:'筹备中', emoji:'🍉', tip:'制作中'},
+  {name:'RoboMaster', cat:'筹备中', emoji:'🤖', tip:'制作中'},
+  {name:'俯视角 CQB · 小队指挥', cat:'筹备中', emoji:'🎯', tip:'制作中'},
+  {name:'像素游乐场 · 游戏大厅', cat:'筹备中', emoji:'🕹️', tip:'待收录'}
+];
+const $=id=>document.getElementById(id);
+const clr=el=>{while(el.firstChild)el.removeChild(el.firstChild)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let items=[],curCat='',sortMode='name';
+
+/* ================= 游戏库（保持原样） ================= */
+function parse(t){
+  const out=[];
+  t.split('\n').forEach(line=>{
+    let s=line.trim();if(!s)return;s=s.replace(/｜/g,'|');
+    if(s.includes('|')){
+      const p=s.split('|').map(v=>v.trim());
+      out.push({name:p[0]||'未命名',cat:p[1]||'未分类',emoji:p[2]||'',url:p[3]||'',tag:p[4]||''});
+    }else out.push({name:s,cat:'未分类',emoji:'',url:'',tag:''});
+  });
+  return out;
+}
+function hue(s){let h=0;for(const c of s)h=(h*31+c.codePointAt(0))>>>0;return h%360}
+function coverOf(g){
+  const h=hue(g.name),d=document.createElement('div');d.className='cover';
+  d.style.background=`linear-gradient(135deg,hsl(${h} 68% 60%),hsl(${(h+55)%360} 68% 46%))`;
+  d.textContent=g.emoji||[...g.name][0].toUpperCase();return d;
+}
+function draw(){
+  const kw=($('q').value||'').trim().toLowerCase();
+  let arr=items.filter(g=>(!curCat||g.cat===curCat)&&
+    (g.name+' '+g.cat+' '+g.tag+' '+(g.tip||'')).toLowerCase().includes(kw));
+  arr=arr.slice().sort((a,b)=>
+    (a.soon?1:0)-(b.soon?1:0) ||
+    (sortMode==='cat'
+      ? a.cat.localeCompare(b.cat,'zh')||a.name.localeCompare(b.name,'en',{sensitivity:'base',numeric:true})
+      : a.name.localeCompare(b.name,'en',{sensitivity:'base',numeric:true})));
+  const live=arr.filter(g=>!g.soon).length, draft=arr.filter(g=>g.soon).length;
+  $('count').textContent='共 '+live+' 个'+(draft?' · '+draft+' 个筹备中':'');
+  $('sort').textContent=sortMode==='name'?'按名称':'按分类';
+  const list=$('list');clr(list);
+  if(!arr.length){const e=document.createElement('div');e.className='empty';e.textContent='没找到匹配的页面';list.appendChild(e);return}
+  arr.forEach(g=>{
+    const card=document.createElement(g.url?'a':'div');
+    card.className='card'+(g.soon?' soon-card':'');
+    if(g.url){card.href=g.url;card.rel='noopener'}
+    card.appendChild(coverOf(g));
+    const info=document.createElement('div');info.className='info';
+    const nm=document.createElement('div');nm.className='nm';nm.textContent=g.name;
+    const cat=document.createElement('span');cat.className='cat';cat.textContent=g.cat;
+    info.append(nm,cat);
+    if(g.soon){
+      const bd=document.createElement('span');bd.className='soon-badge';bd.textContent=g.tip;
+      info.appendChild(bd);
+    }else if(g.tag){
+      const bd=document.createElement('span');bd.className='badge';bd.textContent='🧪 '+g.tag;info.appendChild(bd);
+    }
+    card.appendChild(info);
+    if(g.url){const ar=document.createElement('span');ar.className='arrow';ar.textContent='›';card.appendChild(ar)}
+    else if(g.soon){const lk=document.createElement('span');lk.className='lock';lk.textContent='未上架';card.appendChild(lk)}
+    list.appendChild(card);
+  });
+}
+function toggleSort(){sortMode=sortMode==='name'?'cat':'name';draw()}
+items=parse(RAW).concat(SOON.map(g=>({name:g.name,cat:g.cat,emoji:g.emoji,url:'',tag:'',soon:true,tip:g.tip})));
+const chips=$('chips');clr(chips);
+['全部',...new Set(items.map(g=>g.cat))].forEach(c=>{
+  const b=document.createElement('button');
+  b.className='chip'+(c==='全部'?' on':'');b.textContent=c;
+  b.onclick=()=>{curCat=c==='全部'?'':c;
+    [...chips.children].forEach(x=>x.classList.toggle('on',x===b));draw()};
+  chips.appendChild(b);
+});
+$('q').oninput=draw;draw();
+
+/* 底部渐隐层：只有真正滚到底才收起；顶部 / 中间 / 任何未到底位置一律显示，
+   从底往回拉立即恢复。用 scrollY+innerHeight 精确判定，不用哨兵 —— body 的
+   padding-bottom 会让哨兵提前进视口，雾会在「还差一截」时提前散掉。 */
+(function(){
+  var veil=document.getElementById('veil');
+  if(!veil)return;
+  var ticking=false,atBottom=false;
+  function check(){
+    ticking=false;
+    var v=window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-2;
+    if(v===atBottom)return;
+    atBottom=v;veil.classList.toggle('gone',v);
+  }
+  function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(check)}}
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll);
+  window.addEventListener('load',check);
+  check();
+})();
+
+/* 顶部渐隐层：与底部同款显隐口径 —— 未到顶（含中间、差一截到底）一律显示，
+   真正回到顶才淡散，往下拉立即恢复。同款 rAF 节流、同款 reduced-motion、不写本地数据。
+   内容不满一屏时 scrollY 恒为 0，自然不显示。 */
+(function(){
+  var veilTop=document.getElementById('veilTop');
+  if(!veilTop)return;
+  var ticking=false,atTop=false;
+  function check(){
+    ticking=false;
+    var v=window.scrollY<=2;
+    if(v===atTop)return;
+    atTop=v;veilTop.classList.toggle('gone',v);
+  }
+  function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(check)}}
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll);
+  window.addEventListener('load',check);
+  check();
+})();
+</script>
+</body></html>
