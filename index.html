@@ -319,6 +319,37 @@ button:active,button.sec:active,.chip:active,#sort:active,.notice-card button:ac
 @media (prefers-reduced-motion:reduce){
   button,button.sec,.chip,#sort,.notice-card button{transition:none}
 }
+
+/* ===== 液态玻璃（优化版）：只存在于栏层与浮层，玻璃的用处是分层 =====
+   不再是平铺一层半透明 blur「糊上去」；改成薄玻璃：
+   低饱和克制模糊 + 斜向渐变高光 + 边缘折射描边 + 顶部内高光 + M3 elevation 阴影，
+   中心尽量通透，内容层一律不铺。 */
+:root{
+  --lg-tint:rgba(255,255,255,.58);
+  --lg-sheen:linear-gradient(160deg,rgba(255,255,255,.42) 0%,rgba(255,255,255,.06) 34%,rgba(255,255,255,0) 62%);
+  --lg-edge:rgba(255,255,255,.72);
+  --lg-inner:rgba(255,255,255,.90);
+  --lg-glass:blur(18px) saturate(165%) brightness(1.015);
+  --lg-elev:0 1px 2px rgba(20,24,60,.06),0 10px 30px rgba(20,24,60,.14);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --lg-tint:rgba(32,36,54,.60);
+    --lg-sheen:linear-gradient(160deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,.03) 34%,rgba(255,255,255,0) 62%);
+    --lg-edge:rgba(255,255,255,.18);
+    --lg-inner:rgba(255,255,255,.20);
+    --lg-glass:blur(18px) saturate(160%) brightness(1.02);
+    --lg-elev:0 1px 2px rgba(0,0,0,.30),0 14px 38px rgba(0,0,0,.46);
+  }
+}
+#bar.lg,.notice-card.lg{
+  background:var(--lg-sheen),var(--lg-tint);
+  -webkit-backdrop-filter:var(--lg-glass);
+  backdrop-filter:var(--lg-glass);
+  border:1px solid var(--lg-edge);
+  box-shadow:inset 0 1px 0 var(--lg-inner),var(--lg-elev);
+}
+#bar.lg{border-top:0}
 </style>
 <!-- Clarity tracking code for https://xianggo-furry.github.io/HtmlGamesUnite/ -->
 <script>
