@@ -211,6 +211,13 @@ color:var(--on-primary);box-shadow:0 6px 18px rgba(31,111,235,.26)}
 .notice-card button:active{transform:scale(.98)}
 .notice-card .fine{display:block;margin-top:12px;font-size:11px;color:var(--text-3)}
 @media (prefers-reduced-motion:reduce){.notice-card{animation:none;filter:none}}
+/* 公告内仓库超链接 + 「不再提醒 / 好」双按钮并排 */
+.notice-card p a{color:var(--primary);font-weight:650;text-decoration:underline;
+  text-underline-offset:2px;text-decoration-thickness:1.5px}
+.notice-card p a:hover{opacity:.82}
+.notice-actions{display:flex;gap:10px;margin-top:2px}
+.notice-actions button{width:auto;flex:1;min-width:0}
+
 
 /* ===== 未上架：并入正式列表的灰色卡片（不是链接，不会 404）===== */
 .card.soon-card{background:var(--surface-2);border:1.5px dashed var(--line);
@@ -579,12 +586,14 @@ body{padding:0;max-width:none;background-attachment:fixed}
 <div id="veil" aria-hidden="true"></div>
 <div id="notice" role="dialog" aria-labelledby="noticeTitle" onclick="if(event.target===this)closeNotice()">
   <div class="notice-card lg">
-    <div class="ic">📡</div>
-    <h2 id="noticeTitle">正在筹备上架 Bing</h2>
-    <p>站点最近在走必应收录流程，这段时间<b>只更新站上现有的 7 个游戏</b>，暂时不会上架新游戏。</p>
-    <div class="soon-line">🍉 水果忍者 · 🤖 RoboMaster · 🎯 俯视角 CQB · 小队指挥 · 🕹️ 像素游乐场<br>这几个先按兵不动，等收录稳了再放。</div>
-    <button type="button" onclick="closeNotice()">知道了，去玩 →</button>
-    <span class="fine">纯公告 · 不写任何本地数据，不影响游戏进度</span>
+    <div class="ic">😼</div>
+    <h2 id="noticeTitle">正在上架Bing</h2>
+    <p>网站正在上架Bing，这会让您不用再通过输入网址的方式进入，您可以在Bing里搜索到</p>
+    <p>但在此期间，<a href="https://github.com/XIANGgo-furry/HtmlGamesUnite" target="_blank" rel="noopener">Github仓库</a>不会添加文件，只会更新现有文件</p>
+    <div class="notice-actions">
+      <button type="button" id="btnNoMore">不再提醒</button>
+      <button type="button" onclick="closeNotice()">好</button>
+    </div>
   </div>
 </div>
 
@@ -890,6 +899,18 @@ function closeNotice(){
   card.addEventListener('animationend',done,{once:true});
   setTimeout(done,520);
 }
+
+/* 「不再提醒」：按精确键名记住选择，只决定进站公告显不显示；
+   不整体清空本地存储，也不碰各游戏的最高分/设置。点「好」只关本次、下次仍展示。 */
+(function(){
+  var n=document.getElementById('notice'),b=document.getElementById('btnNoMore');
+  if(!n)return;
+  try{if(localStorage.getItem('hgu_notice_dismissed')==='1')n.hidden=true;}catch(e){}
+  if(b)b.addEventListener('click',function(){
+    try{localStorage.setItem('hgu_notice_dismissed','1');}catch(e){}
+    closeNotice();
+  });
+})();
 
 </script>
 </body></html>
