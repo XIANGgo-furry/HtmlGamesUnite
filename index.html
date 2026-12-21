@@ -543,6 +543,29 @@ body{padding:0;max-width:none;background-attachment:fixed}
     radial-gradient(72vw 72vw at 50% 46%,rgba(59,130,246,.18),transparent 68%);
     opacity:.78}
 }
+
+/* ===== 黑底统一：站点背景固定为黑色，明暗 token 一律跟到暗色规格 =====
+   背景纯黑后浅色那套深字/白玻璃会在黑底上看不清或突兀，故整体对齐暗色规格；
+   系统切浅色/深色都不再改变底色。只改变量，不动任何规则与结构。 */
+:root{
+  --bg:#000000;
+  --surface:rgba(24,38,56,.72); --surface-solid:#18273a; --surface-2:rgba(255,255,255,.05);
+  --text:#eef0f8; --text-2:#a9adc0; --text-3:#7c8098;
+  --line:rgba(255,255,255,.10);
+  --primary:#8ab8f0; --primary-2:#5b96e0; --on-primary:#0b1a2e;
+  --amber-bg:rgba(255,193,7,.14); --amber-fg:#ffd77a; --amber-line:rgba(255,193,7,.28);
+  --ok:#4ade9f; --bad:#ff8080; --wait:#ffc861;
+  --shadow:0 1px 2px rgba(0,0,0,.30),0 12px 34px rgba(0,0,0,.36);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.30);
+  --m3-elev-2:0 1px 2px rgba(0,0,0,.34),0 4px 14px rgba(0,0,0,.34);
+  --m3-elev-3:0 4px 8px rgba(0,0,0,.36),0 18px 48px rgba(0,0,0,.52);
+  --btn-tint:rgba(138,184,240,.16); --btn-active-text:rgba(10,24,44,.58);
+  --lg-tint:rgba(22,38,58,.60);
+  --lg-sheen:linear-gradient(160deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,.03) 34%,rgba(255,255,255,0) 62%);
+  --lg-edge:rgba(255,255,255,.18); --lg-inner:rgba(255,255,255,.20);
+  --lg-glass:blur(18px) saturate(165%) brightness(1.015);
+  --lg-elev:0 1px 2px rgba(0,0,0,.30),0 14px 38px rgba(0,0,0,.46);
+}
 </style>
 <!-- Clarity tracking code for https://xianggo-furry.github.io/HtmlGamesUnite/ -->
 <script>
@@ -615,7 +638,7 @@ body{padding:0;max-width:none;background-attachment:fixed}
   </div>
   <div class="panel">
     <h2>收录状态</h2>
-    <p class="note">站点正在走必应收录流程。这段时间<b>只更新站上现有的 7 个游戏</b>，暂不上架新游戏；🍉 水果忍者 · 🤖 RoboMaster · 🎯 俯视角 CQB · 小队指挥 · 🕹️ 像素游乐场先按兵不动。</p>
+    <p class="note">站点正在走必应收录流程。这段时间<b>暂停更新现有游戏</b>，也不上架新游戏；🍉 水果忍者 · 🤖 RoboMaster · 🎯 俯视角 CQB · 小队指挥 · 🕹️ 像素游乐场先按兵不动。</p>
   </div>
   <div class="panel">
     <h2>数据说明</h2>
