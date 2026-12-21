@@ -42,15 +42,15 @@ body{
   font-family:system-ui,-apple-system,"PingFang SC","WenQuanYi Micro Hei",sans-serif;
   max-width:680px;margin:0 auto;padding:26px 16px 64px;line-height:1.62;
   color:var(--text);background:
-    radial-gradient(900px 520px at 8% -10%,rgba(70,130,200,.20),transparent 62%),
-    radial-gradient(820px 480px at 108% 4%,rgba(120,180,220,.16),transparent 62%),
+    radial-gradient(900px 520px at 8% -10%,rgba(168,85,247,.34),transparent 66%),
+    radial-gradient(820px 480px at 108% 4%,rgba(217,70,239,.30),transparent 66%),
     var(--bg);
   background-attachment:fixed;min-height:100vh;
 }
 @media (prefers-color-scheme:dark){
   body{background:
-    radial-gradient(900px 520px at 8% -10%,rgba(70,130,200,.13),transparent 62%),
-    radial-gradient(820px 480px at 108% 4%,rgba(120,180,220,.09),transparent 62%),
+    radial-gradient(900px 520px at 8% -10%,rgba(168,85,247,.30),transparent 66%),
+    radial-gradient(820px 480px at 108% 4%,rgba(217,70,239,.26),transparent 66%),
     var(--bg)}
 }
 ::selection{background:rgba(31,111,235,.28)}
@@ -521,13 +521,15 @@ body{padding:0;max-width:none;background-attachment:fixed}
    pointer-events:none 绝不挡点击；transform 走合成层，reduced-motion 下静止。 */
 #glow{position:fixed;inset:-30%;z-index:0;pointer-events:none;
   background:
-    radial-gradient(60vw 60vw at 12% 8%,rgba(139,92,246,.34),transparent 60%),
-    radial-gradient(56vw 56vw at 88% 12%,rgba(34,211,238,.30),transparent 60%),
-    radial-gradient(66vw 66vw at 80% 84%,rgba(244,63,154,.28),transparent 62%),
-    radial-gradient(52vw 52vw at 18% 88%,rgba(251,146,60,.26),transparent 62%),
-    radial-gradient(72vw 72vw at 50% 46%,rgba(59,130,246,.20),transparent 68%);
-  filter:blur(46px) saturate(165%);
-  opacity:.92;will-change:transform;
+    radial-gradient(62vw 62vw at 12% 8%,rgba(168,85,247,.78),transparent 64%),
+    radial-gradient(58vw 58vw at 88% 12%,rgba(217,70,239,.74),transparent 64%),
+    radial-gradient(70vw 70vw at 80% 84%,rgba(124,58,237,.72),transparent 66%),
+    radial-gradient(56vw 56vw at 18% 88%,rgba(192,38,211,.70),transparent 64%),
+    radial-gradient(76vw 76vw at 50% 46%,rgba(139,92,246,.60),transparent 70%),
+    radial-gradient(40vw 40vw at 50% 100%,rgba(233,213,255,.42),transparent 70%);
+  filter:blur(28px) saturate(210%) brightness(1.18);
+  mix-blend-mode:screen;
+  opacity:1;will-change:transform;
   animation:glowDrift 26s var(--ease) infinite alternate}
 @keyframes glowDrift{
   from{transform:translate3d(-2%,-1%,0) scale(1)}
@@ -536,12 +538,13 @@ body{padding:0;max-width:none;background-attachment:fixed}
 @media (prefers-reduced-motion:reduce){#glow{animation:none}}
 @media (prefers-color-scheme:dark){
   #glow{background:
-    radial-gradient(60vw 60vw at 12% 8%,rgba(139,92,246,.30),transparent 60%),
-    radial-gradient(56vw 56vw at 88% 12%,rgba(34,211,238,.26),transparent 60%),
-    radial-gradient(66vw 66vw at 80% 84%,rgba(244,63,154,.24),transparent 62%),
-    radial-gradient(52vw 52vw at 18% 88%,rgba(251,146,60,.20),transparent 62%),
-    radial-gradient(72vw 72vw at 50% 46%,rgba(59,130,246,.18),transparent 68%);
-    opacity:.78}
+    radial-gradient(62vw 62vw at 12% 8%,rgba(168,85,247,.78),transparent 64%),
+    radial-gradient(58vw 58vw at 88% 12%,rgba(217,70,239,.74),transparent 64%),
+    radial-gradient(70vw 70vw at 80% 84%,rgba(124,58,237,.72),transparent 66%),
+    radial-gradient(56vw 56vw at 18% 88%,rgba(192,38,211,.70),transparent 64%),
+    radial-gradient(76vw 76vw at 50% 46%,rgba(139,92,246,.60),transparent 70%),
+    radial-gradient(40vw 40vw at 50% 100%,rgba(233,213,255,.42),transparent 70%);
+    opacity:1}
 }
 
 /* ===== 黑底统一：站点背景固定为黑色，明暗 token 一律跟到暗色规格 =====
