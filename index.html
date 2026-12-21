@@ -1014,7 +1014,7 @@ function draw(){
     const card=document.createElement(g.url?'a':'div');
     card.className='card'+(g.soon?' soon-card':'');
     if(g.url){card.href=g.url;card.rel='noopener'}
-    if(g.url==='午夜保安室.html')card.addEventListener('click',function(e){e.preventDefault();showUpgrade()});
+    if(g.url==='午夜保安室.html'||g.url==='节奏与弹幕.html')card.addEventListener('click',function(e){e.preventDefault();showUpgrade(g.url)});
     card.appendChild(coverOf(g));
     const info=document.createElement('div');info.className='info';
     const nm=document.createElement('div');nm.className='nm';nm.textContent=g.name;
@@ -1093,10 +1093,12 @@ try{Lobby.init();}catch(e){}
   go(0);
 })();
 
-/* 点「午夜兽兽馆」→ 先弹升级提示；「好」只关提示，「仍要进入」才进游戏。 */
-function showUpgrade(){
+/* 点「午夜兽兽馆」/「节奏与弹幕」→ 先弹升级提示；
+   「好」只关提示，「仍要进入」才进对应游戏（目标记在 dataset.go）。 */
+function showUpgrade(go){
   var u=document.getElementById('upgrade');
   if(!u)return;
+  u.dataset.go=go||'午夜保安室.html';
   u.hidden=false;
   var card=u.querySelector('.notice-card');
   card.style.animation='';void card.offsetWidth;
@@ -1113,7 +1115,7 @@ function closeUpgrade(){
   setTimeout(done,520);
 }
 document.getElementById('btnEnter').addEventListener('click',function(){
-  window.location.href='午夜保安室.html';
+  window.location.href=document.getElementById('upgrade').dataset.go||'午夜保安室.html';
 });
 
 /* 公告关闭：反向播缩小动画（最清晰不透明 → 最模糊最透明），播完再隐藏。 */
