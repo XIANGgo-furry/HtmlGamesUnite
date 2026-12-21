@@ -1188,7 +1188,7 @@ html,body{touch-action:manipulation}
 
       <div class="wiz-pane" id="wizRole">
         <div class="wiz-hint">
-          房间号由首页「联机大厅」生成，游戏<b>只读</b>邀请链接里的号，不自己造
+          服务器与房间码由首页「联机大厅」的主机选，游戏<b>只读</b>邀请链接，不自己造
         </div>
         <div class="room-show" id="roomShow">&#x2014; &#x2014; &#x2014; &#x2014; &#x2014; &#x2014;</div>
         <div class="net-tip" id="roomFrom" style="text-align:center;margin:4px 0 8px">
@@ -1441,7 +1441,7 @@ html,body{touch-action:manipulation}
       </div>
     </div>
   </div>
-</div><script src="relay.js"></script>
+</div><script src="relay.js?v=7"></script>
 <script>
 /* [v4.13] 启动自检探针：纯 ES5 写法，确保自身一定能运行 */
 (function(){
@@ -2305,7 +2305,7 @@ $('#devCopy').addEventListener('click', function () {
 
 /* ===== 首次操作引导弹窗 ===== */
 var TIPS = {
-  net: ['联机 · 邀请房间', '<b>房间号不是本游戏生成的</b><hr><ul>' + '<li>回首页「<span class="k">联机大厅</span>」点「换一个」造一次号，拿到带 <span class="k">?room=</span> 的邀请链接</li>' + '<li>两台设备都从这个链接进本游戏，<b>同一个号</b>就进同一个房间</li>' + '<li>游戏自动读链接里的号并连上，连上后自动进棋盘；<b>执红 / 执黑由双方自动商定</b></li>' + '<li>页面上那枚二维码是<b>当前邀请链接</b>，给第二台设备扫一下也行</li></ul>' + '<b>没有邀请链接？</b>那就是<b>纯单机</b>，不报错也不造号；点「本机双人对战」或回首页拿号。' + '<hr><b>连不上？</b>公共中继偶尔被校园网挡住，游戏会自动降级成纯单机，过会儿重试即可。' + '<hr><b>注意</b>：房间是公开频道，同一号谁都能进，别在房间里发隐私。'],
+  net: ['联机 · 邀请房间', '<b>房间号不是本游戏生成的</b><hr><ul>' + '<li>主机回首页「<span class="k">联机大厅</span>」选服务器、点「创建房间」造一次号，拿到带 <span class="k">?room=</span> 与 <span class="k">?srv=</span> 的邀请链接</li>' + '<li>两台设备都从这个链接进本游戏，<b>同一个服务器 + 同一个号</b>才进同一个房间</li>' + '<li>游戏自动读链接里的号并连上，连上后自动进棋盘；<b>执红 / 执黑由双方自动商定</b></li>' + '<li>页面上那枚二维码是<b>当前邀请链接</b>，给第二台设备扫一下也行</li></ul>' + '<b>没有邀请链接？</b>那就是<b>纯单机</b>，不报错也不造号；点「本机双人对战」或回首页拿号。' + '<hr><b>连不上？</b>公共中继偶尔被校园网挡住，游戏会自动降级成纯单机，过会儿重试即可。' + '<hr><b>注意</b>：房间是公开频道，同一号谁都能进，别在房间里发隐私。'],
   flip: ['翻棋 · 暗棋（原位打乱）', '<b>核心思路</b>：标准 10×9 棋盘，棋子摆在<b>原来的格子</b>上，但<b>哪个格子放哪个子</b>被打乱。<hr>' + '<b>不参与打乱</b>：将 / 帅、士 / 仕 留在原位，且<b>一开始就是明牌</b>。<br>' + '<b>参与打乱</b>：车马炮相兵（車馬砲象卒）在<b>各自半场的原格位内</b>随机重排 —— 红黑各自打乱，<b>双方完全对称</b>。<br>' + '<b>除将帅士仕外，其余全部背面朝上</b>，翻开才知道是什么。<hr>' + '<b>每回合二选一</b><ul>' + '<li><b>翻开一个暗子</b> —— <b>消耗整个回合</b>，翻完就换对手</li>' + '<li><b>移动一枚己方明子</b> —— 走法就是标准象棋</li></ul>' + '<b>关键规则</b><ul>' + '<li>走法<b>完全沿用标准象棋</b>：马蹩腿、象塞眼、炮翻山、兵过河横走、九宫限制</li>' + '<li><b>暗子是实体</b>：能挡马腿、当炮架、塞象眼（这是最重要的策略点）</li>' + '<li><b>暗子不可被吃、也不可移动</b>，必须先翻开</li>' + '<li>暗子<b>不产生将军威胁</b> —— 没翻开就不知道它是什么</li>' + '<li>保留完整<b>将军 / 将死</b>判定</li></ul>' + '<b>怎么赢</b>：<b>将死</b>对方，或把对方棋子<b>全部吃光</b>。<hr>' + '<b>提示点</b>：🟢绿点=可走　🔴红环=可吃（红环是描边，不会挡住敌方棋子）'],
   evo: ['卡牌怎么用 · 两步生效', '<b>卡牌不是点一下就生效</b>，必须两步：<ul>' + '<li><span class="k">第一步</span> 点底部（红方）/顶部（黑方）<b>手牌槽</b>里的卡 → 卡片浮起发青光，顶栏出现提示</li>' + '<li><span class="k">第二步</span> 再点<b>棋盘上的棋子或格子</b>作为目标 → 卡牌生效</li></ul><hr>' + '<b>六张卡</b><ul>' + '<li>⚡ <b>疾步</b>：点己方棋子 → 该子<b>再走一次</b></li>' + '<li>🎯 <b>炮援</b>：己方炮本回合可<b>隔两子吃</b>（金色光环标记，用一次失效）</li>' + '<li>🛡️ <b>铁壁</b>：点己方棋子 → 本回合<b>不会被吃</b></li>' + '<li>🌀 <b>抽隙</b>：<b>吃子后</b>可再走一格（没吃到则作废）</li>' + '<li>🎯 <b>炮援</b>：无需目标，本回合你的炮可<b>隔两子吃</b>一次</li>' + '<li>🌀 <b>抽隙</b>：无需目标，本回合<b>吃子后</b>可再走一格</li></ul>' + '<b>手牌规则</b>：开局 3 张，每回合补 1 张，上限 4 张；<b>每回合只能出 1 张</b>（出过则本回合灰显）</li>' + '<b>提示点</b>：🟢绿点=可走　🔴红环=可吃'],
   fb: ['问题反馈 · 会复制什么', '点「发送反馈」会把<b>问题描述 + 设备信息 + 当前棋局快照</b>复制到剪贴板，不会自动发送给任何人，也不写进页面。<hr>' + '<b>建议这样描述</b>：<ul>' + '<li>做了什么操作（例：走了哪一步、点了哪个按钮）</li>' + '<li>期望发生什么 / 实际发生什么</li>' + '<li>是否每次都复现</li></ul>' + '<b>自动附带的信息</b>：模式、当前页面、浏览器与系统、屏幕与像素比、语言与时区、' + 'CPU 核心数、内存、触摸/网络状态、中继接口与 Canvas 支持情况、完整 UA，以及<b>当前棋局快照</b>。<hr>' + '复制失败时，内容会同时存一份到本机 localStorage 备份。'],
@@ -7959,8 +7959,9 @@ window.addEventListener('orientationchange', function () {
   setTimeout(updateOrient, 260);
 });
 /* ==================================================================
-   [v5.7.0 r2] 联机 —— 对齐《全站规范 v1.5》与 relay.js v1.1
-   · 房间号唯一来源：首页「联机大厅」造好塞进 ?room= 的邀请链接
+   [v5.8.0] 联机 —— 对齐 relay.js v2.0（联机服务升级）
+   · 房间码由首页「联机大厅」的主机生成，塞进 ?room= 邀请链接
+   · ?srv=key 指定服务器；双方同服务器 + 同房间码才进同一房间
    · 游戏只读 roomFromURL()，唯一入口 R.joinInvite(opts)
    · 没号 → null → 纯单机，绝不补号 / 不造号 / 不调生成函数
    · 自检只测联机这一块；中继缺失或连不上都降级纯单机
@@ -7968,6 +7969,8 @@ window.addEventListener('orientationchange', function () {
 var REL = (typeof window !== 'undefined') ? window.HGURelay : null;
 var REL_SESSION = null;
 var REL_ROOM = '';            /* 只读，来自邀请链接 */
+var REL_SRV = '';             /* 只读，来自邀请链接 ?srv= */
+var REL_SRV_NAME = '自动';
 var REL_READY = false;
 var REL_GAME_STARTED = false;
 var REL_MY_ID = '';
@@ -8029,9 +8032,10 @@ function netCapRun() {
   var okWS = (typeof WebSocket !== 'undefined');
   var hasRoom = /^\d{6}$/.test(REL_ROOM);
   var rows = [
-    ['中继接口 relay.js', okRelay ? '已加载' : '未加载', okRelay ? 'ok' : 'no'],
+    ['中继接口 relay.js', okRelay ? (REL && REL.version ? 'v' + REL.version : '已加载') : '未加载', okRelay ? 'ok' : 'no'],
     ['joinInvite 入口', okJoin ? '可用' : '不可用', okJoin ? 'ok' : 'no'],
     ['WebSocket', okWS ? '可用' : '不可用', okWS ? 'ok' : 'no'],
+    ['服务器', REL_SRV ? REL_SRV_NAME : '自动', REL_SRV ? 'ok' : ''],
     ['邀请房间号', hasRoom ? ('已读到 ' + REL_ROOM) : '无（纯单机）', hasRoom ? 'ok' : '']
   ];
   var h = '';
@@ -8051,7 +8055,7 @@ function netCapRun() {
     } else if (!hasRoom) {
       tip.innerHTML = '&#x2713; 联机能力齐全。<b>当前没有邀请房间号</b> → 纯单机；想联机回首页大厅拿号。';
     } else {
-      tip.innerHTML = '&#x2713; 联机可用：已读到邀请房间 <b>' + REL_ROOM + '</b>，房间号不由此页生成。';
+      tip.innerHTML = '&#x2713; 联机可用：服务器 <b>' + REL_SRV_NAME + '</b> · 房间 <b>' + REL_ROOM + '</b>，两者都不由此页生成。';
     }
   }
   return { ok: ok, hasRoom: hasRoom };
@@ -8101,7 +8105,8 @@ function relShowRoom(room) {
   var rs = $('#roomShow');
   if (rs) rs.textContent = room || '\u2014 \u2014 \u2014 \u2014 \u2014 \u2014';
   var rf = $('#roomFrom');
-  if (rf) rf.textContent = room ? ('来源：邀请链接 ?room=' + room) : '来源：无邀请链接（纯单机）';
+  if (rf) rf.textContent = room ? ('来源：邀请链接 ?room=' + room + (REL_SRV ? ' &srv=' + REL_SRV : ''))
+                                : '来源：无邀请链接（纯单机）';
   var qw = $('#qrWrap'), qc = $('#qrCv'), ir = $('#inviteRow');
   var url = relInvite();
   var shown = false;
@@ -8155,6 +8160,8 @@ function relConnectCore() {
   REL_ROOM = '';
   try {
     if (REL && typeof REL.roomFromURL === 'function') REL_ROOM = REL.roomFromURL();
+    if (REL && typeof REL.serverOfURL === 'function') REL_SRV = REL.serverOfURL();
+    if (REL && typeof REL.serverLabel === 'function') REL_SRV_NAME = REL.serverLabel(REL_SRV);
   } catch (e) {}
   if (!/^\d{6}$/.test(REL_ROOM)) {
     try {
@@ -8186,7 +8193,7 @@ function relConnectCore() {
   REL_READY = false; netReady = false;
   PEER.joined = false; PEER.pcs = ''; PEER.dcs = '';
   netPeerRender();
-  netLog('连接中\u2026房间 ' + REL_ROOM);
+  netLog('连接中\u2026' + REL_SRV_NAME + ' · 房间 ' + REL_ROOM);
   try {
     return REL.joinInvite({
       timeout: 6000,
@@ -8205,6 +8212,8 @@ function relConnectCore() {
       onMessage: function (m) {
         if (!m) return;
         if (m.k === 'hello') {
+          /* 大厅的 hello/hb 带 app:'lobby'，只做成员统计，不当对局对手 */
+          if (m.app === 'lobby') return;
           relDecideRole(m.id);
           NET_RELAY_SEND('here', REL_MY_ID);
           netPeerRender();
@@ -8234,7 +8243,7 @@ function relConnectCore() {
       NET_RELAY_SEND('here', REL_MY_ID);
       netCapRun();
       netPeerRender();
-      netLog('房间 ' + REL_ROOM + ' 已就绪 \u00b7 等待对方');
+      netLog(REL_SRV_NAME + ' · 房间 ' + REL_ROOM + ' 已就绪 \u00b7 等待对方');
       var f = $('#wizFoot'); if (f) f.style.display = '';
       var s = $('#netSoloRow'); if (s) s.style.display = 'none';
       var l = $('#netLobbyRow'); if (l) l.style.display = 'none';
