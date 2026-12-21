@@ -1236,7 +1236,7 @@ font-size:15px;box-shadow:0 1px 3px rgba(120,30,26,.35);
 <button class="btn" id="netRetry">重 试 连 接</button>
 <button class="btn" id="netClear">清 屏</button>
 </div>
-<div class="net-tip" id="netHint">没有 ?room= 时就是纯单机，断网 / 直接双击打开都照常能玩。</div>
+<div class="net-tip" id="netHint">没有 ?room= 时就是纯单机；服务器由邀请链接的 ?srv= 指定，双方必须选同一个。断网 / 直接双击打开都照常能玩。</div>
 
 <button class="btn panel-close" id="netClose">收 起 卷 轴</button>
 </div>
@@ -1407,7 +1407,7 @@ font-size:15px;box-shadow:0 1px 3px rgba(120,30,26,.35);
 </div>
 </div>
 
-<script src="relay.js"></script>
+<script src="relay.js?v=7"></script>
 <script>
 
 const CHANGELOG = [];
@@ -1793,8 +1793,9 @@ box.scrollTop=box.scrollHeight;
 function termClear(){ const b=$("netTerm"); if(b){ b.innerHTML=""; termLines=0; } }
 function termHead(t){ termLog("── "+t+" ──","head"); }
 
-/* ============ 联机：HGURelay v1.1 / 全站规范 v1.5 ============
-   · 房间号唯一来源是首页「联机大厅」，游戏只读 ?room=xxxxxx
+/* ============ 联机：HGURelay v2.0 / 联机服务升级 ============
+   · 房间码由首页「联机大厅」的主机生成，游戏只读 ?room=xxxxxx 与 ?srv=key
+   · 服务器由双方自主选择，不同服务器 / 不同房间码 → 不同 topic，互不干扰
    · 绝不生成房间号：不调用任何造号接口，也不自己拼 6 位数字
    · 没号 / 没 relay.js / 中继连不上 → 纯单机，照常能玩
    · 消息用自定义 k:"go"，g 里装原来的对局对象（规范允许自定义字段）
@@ -1858,6 +1859,8 @@ this.close();
 this.peer=false; this._helloDone=false;
 const R=(typeof HGURelay!=="undefined")?HGURelay:null;
 this.room = (R && R.roomFromURL) ? R.roomFromURL() : "";   // 只读，不补号
+this.srv = (R && R.serverOfURL) ? R.serverOfURL() : "";
+this.srvName = (R && R.serverLabel) ? R.serverLabel(this.srv) : "自动";
 
 if(!R || !R.joinInvite){
 termLog("未找到 relay.js · 纯单机照常可玩","warn");
@@ -1867,7 +1870,7 @@ if(!/^\d{6}$/.test(this.room)){
 termLog("没有邀请链接（?room=六位数字）· 纯单机照常可玩","warn");
 done&&done(null); return;     // ★ 不造号、不补号
 }
-this.status("正在连接房间 "+this.room+"…","warn");
+this.status("正在连接 "+this.srvName+" · 房间 "+this.room+"…","warn");
 R.joinInvite({
 onStatus:(code,text)=>this.status(text, code==="online"?"ok":(code==="bad"?"bad":"warn")),
 onLog:(t)=>termLog(t,"warn"),
@@ -1885,7 +1888,7 @@ if(m.k==="say" && m.t){ /* 大厅喊话：不打断对局 */ }
 }).then(sess=>{
 this._sess=sess;
 this.chans=[{kind:"hg",alive:true}]; this.active={kind:"hg"};
-this.status("已连上公共中继 · 房间 "+this.room,"ok");
+this.status("已连上 "+this.srvName+" · 房间 "+this.room,"ok");
 this._startHello();
 done&&done(null);
 }).catch(()=>{
@@ -3664,7 +3667,7 @@ termHead("联机面板已就绪");
 if(!termInited){
 termInited=true;
 termLog("环境自检：" + (typeof HGURelay!=="undefined"
-? "relay.js v"+HGURelay.version+" 已就绪 · 房间号由首页大厅生成"
+? "relay.js v"+HGURelay.version+" 已就绪 · 服务器与房间码由首页大厅的主机指定"
 : "未找到 relay.js · 纯单机照常可玩"), "head");
 }
 $("netVeil").classList.remove("hidden");
@@ -3672,7 +3675,7 @@ $("netVeil").classList.remove("hidden");
 function netSetState(txt, cls){ $("netStateTxt").textContent=txt; $("netDot").className="dot "+(cls||""); }
 function netUpdateHint(){}   /* 连接方式选择已移除，保留空实现供旧调用 */
 
-/* 只读邀请链接：有号就 joinInvite 连上，没号就纯单机。全程不生成任何房间号。 */
+/* 只读邀请链接：有号就 joinInvite 连上指定服务器，没号就纯单机。全程不生成任何房间码。 */
 function connectInvite(){
 NET.onMsg=netHandle;
 NET.onStatus=(t,c)=>netSetState(t,c);
