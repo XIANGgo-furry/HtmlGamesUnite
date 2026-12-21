@@ -15,7 +15,7 @@
   --surface-2:rgba(255,255,255,.52);
   --text:#1b1d2a; --text-2:#5d6176; --text-3:#8b8fa4;
   --line:rgba(26,30,64,.09);
-  --primary:#1f6feb; --primary-2:#4a9fe0; --on-primary:#fff;
+  --primary:#c084fc; --primary-2:#a855f7; --on-primary:#1b0b2e;
   --amber-bg:rgba(255,186,40,.16); --amber-fg:#96620a; --amber-line:rgba(230,160,20,.32);
   --ok:#0f8a5f; --bad:#d64545; --wait:#b8790a;
   --shadow:0 1px 2px rgba(20,24,60,.05),0 10px 30px rgba(20,24,60,.07);
@@ -29,7 +29,7 @@
     --surface:rgba(24,38,56,.72); --surface-solid:#18273a; --surface-2:rgba(255,255,255,.05);
     --text:#eef0f8; --text-2:#a9adc0; --text-3:#7c8098;
     --line:rgba(255,255,255,.10);
-    --primary:#8ab8f0; --primary-2:#5b96e0; --on-primary:#0b1a2e;
+    --primary:#c084fc; --primary-2:#a855f7; --on-primary:#1b0b2e;
     --amber-bg:rgba(255,193,7,.14); --amber-fg:#ffd77a; --amber-line:rgba(255,193,7,.28);
     --ok:#4ade9f; --bad:#ff8080; --wait:#ffc861;
     --shadow:0 1px 2px rgba(0,0,0,.30),0 12px 34px rgba(0,0,0,.36);
@@ -53,7 +53,7 @@ body{
     radial-gradient(820px 480px at 108% 4%,rgba(217,70,239,.26),transparent 66%),
     var(--bg)}
 }
-::selection{background:rgba(31,111,235,.28)}
+::selection{background:rgba(168,85,247,.28)}
 h1{font-size:28px;line-height:1.25;letter-spacing:-.6px;font-weight:800;margin:6px 0 8px}
 h2{letter-spacing:-.2px}
 .about{color:var(--text-2);font-size:14px;margin:0 0 20px;max-width:56ch}
@@ -88,11 +88,11 @@ input,button{font-size:16px;width:100%;padding:12px 14px;margin:8px 0;
   transition:border-color .18s var(--ease),box-shadow .18s var(--ease),
              transform .12s var(--ease),background .18s var(--ease)}
 input::placeholder{color:var(--text-3)}
-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(31,111,235,.18);
+input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(168,85,247,.18);
   background:var(--surface-solid)}
 button{cursor:pointer;font-weight:650;border:0;
   background:linear-gradient(135deg,var(--primary),var(--primary-2));
-  color:var(--on-primary);box-shadow:0 4px 14px rgba(31,111,235,.24)}
+  color:var(--on-primary);box-shadow:0 4px 14px rgba(168,85,247,.24)}
 button:active{transform:scale(.975)}
 button.sec{background:var(--surface-2);color:var(--text);border:1px solid var(--line);
   font-weight:550;box-shadow:none}
@@ -143,7 +143,7 @@ code{font-size:12px;background:var(--surface-2);border:1px solid var(--line);
   font-size:14px;font-weight:550;box-shadow:none}
 .chip:hover{border-color:var(--primary);color:var(--text)}
 .chip.on{background:linear-gradient(135deg,var(--primary),var(--primary-2));
-  color:var(--on-primary);border-color:transparent;box-shadow:0 3px 12px rgba(31,111,235,.22)}
+  color:var(--on-primary);border-color:transparent;box-shadow:0 3px 12px rgba(168,85,247,.22)}
 .meta{display:flex;align-items:center;justify-content:space-between;margin:12px 0 14px;
   color:var(--text-2);font-size:14px}
 #count{font-weight:600;color:var(--text)}
@@ -207,7 +207,7 @@ padding:9px 11px;margin:0 0 18px;text-align:left}
 .notice-card button{width:100%;min-height:50px;margin:0;font-size:15px;font-weight:700;
 border:0;border-radius:var(--r-sm);
 background:linear-gradient(135deg,var(--primary),var(--primary-2));
-color:var(--on-primary);box-shadow:0 6px 18px rgba(31,111,235,.26)}
+color:var(--on-primary);box-shadow:0 6px 18px rgba(168,85,247,.26)}
 .notice-card button:active{transform:scale(.98)}
 .notice-card .fine{display:block;margin-top:12px;font-size:11px;color:var(--text-3)}
 @media (prefers-reduced-motion:reduce){.notice-card{animation:none;filter:none}}
@@ -287,12 +287,12 @@ padding:2px 8px;border-radius:7px}
    底色与文字同色：底色半透明、文字完全不透明；再铺一层毛玻璃材质。
    hover = 高亮粗边框；pressed = 底色转不透明、文字转半透明（透明度对调）。 */
 :root{
-  --btn-tint:rgba(31,111,235,.14);
-  --btn-active-text:rgba(255,255,255,.62);
+  --btn-tint:rgba(168,85,247,.16);
+  --btn-active-text:rgba(27,11,46,.62);
   --m3-ease:cubic-bezier(.2,0,0,1);
 }
 @media (prefers-color-scheme:dark){
-  :root{--btn-tint:rgba(138,184,240,.16);--btn-active-text:rgba(10,24,44,.58)}
+  :root{--btn-tint:rgba(168,85,247,.20);--btn-active-text:rgba(27,11,46,.62)}
 }
 button,button.sec,.chip,#sort,.notice-card button{
   background:var(--btn-tint);
@@ -308,12 +308,12 @@ button,button.sec,.chip,#sort,.notice-card button{
 button:hover,button.sec:hover,.chip:hover,#sort:hover,.notice-card button:hover,
 button:focus-visible,button.sec:focus-visible,.chip:focus-visible,#sort:focus-visible{
   background:var(--btn-tint);color:var(--primary);
-  box-shadow:inset 0 0 0 3px var(--primary),0 0 0 3px rgba(31,111,235,.18);
+  box-shadow:inset 0 0 0 3px var(--primary),0 0 0 3px rgba(168,85,247,.18);
 }
 /* 筛选项选中态与 hover 同款粗边框 */
 .chip.on,.chip.on:hover{
   background:var(--btn-tint);color:var(--primary);
-  box-shadow:inset 0 0 0 3px var(--primary),0 0 0 3px rgba(31,111,235,.18);
+  box-shadow:inset 0 0 0 3px var(--primary),0 0 0 3px rgba(168,85,247,.18);
 }
 /* pressed：底色由半透明 → 不透明，文字由不透明 → 半透明 */
 button:active,button.sec:active,.chip:active,#sort:active,.notice-card button:active,
@@ -393,7 +393,7 @@ h1{font-size:30px;margin:4px 0 8px}
 /* 悬停 / 键盘选中（未按下）：同色半透明底 + 实色字 + 高亮粗边框 */
 #dock .dock-i:hover,#dock .dock-i:focus-visible{
   background:var(--btn-tint);color:var(--primary);
-  box-shadow:inset 0 0 0 3px var(--primary),0 0 0 3px rgba(31,111,235,.18);
+  box-shadow:inset 0 0 0 3px var(--primary),0 0 0 3px rgba(168,85,247,.18);
 }
 /* 按下：底色转不透明、文字转半透明 */
 #dock .dock-i:active{
@@ -495,7 +495,7 @@ body{padding:0;max-width:none;background-attachment:fixed}
 /* 底栏当前屏：同款粗边框亮起（与按钮 hover 语义一致） */
 #dock .dock-i.here{
   background:var(--btn-tint);color:var(--primary);
-  box-shadow:inset 0 0 0 3px var(--primary),0 0 0 3px rgba(31,111,235,.18);
+  box-shadow:inset 0 0 0 3px var(--primary),0 0 0 3px rgba(168,85,247,.18);
 }
 
 /* ===== 底栏胶囊滑块：选中项背后只有「一块纯底色」跟到哪儿 =====
@@ -555,14 +555,14 @@ body{padding:0;max-width:none;background-attachment:fixed}
   --surface:rgba(24,38,56,.72); --surface-solid:#18273a; --surface-2:rgba(255,255,255,.05);
   --text:#eef0f8; --text-2:#a9adc0; --text-3:#7c8098;
   --line:rgba(255,255,255,.10);
-  --primary:#8ab8f0; --primary-2:#5b96e0; --on-primary:#0b1a2e;
+  --primary:#c084fc; --primary-2:#a855f7; --on-primary:#1b0b2e;
   --amber-bg:rgba(255,193,7,.14); --amber-fg:#ffd77a; --amber-line:rgba(255,193,7,.28);
   --ok:#4ade9f; --bad:#ff8080; --wait:#ffc861;
   --shadow:0 1px 2px rgba(0,0,0,.30),0 12px 34px rgba(0,0,0,.36);
   --shadow-sm:0 1px 2px rgba(0,0,0,.30);
   --m3-elev-2:0 1px 2px rgba(0,0,0,.34),0 4px 14px rgba(0,0,0,.34);
   --m3-elev-3:0 4px 8px rgba(0,0,0,.36),0 18px 48px rgba(0,0,0,.52);
-  --btn-tint:rgba(138,184,240,.16); --btn-active-text:rgba(10,24,44,.58);
+  --btn-tint:rgba(168,85,247,.20); --btn-active-text:rgba(27,11,46,.62);
   --lg-tint:rgba(22,38,58,.60);
   --lg-sheen:linear-gradient(160deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,.03) 34%,rgba(255,255,255,0) 62%);
   --lg-edge:rgba(255,255,255,.18); --lg-inner:rgba(255,255,255,.20);
